@@ -3,7 +3,7 @@ Kennungen der Live-Aktivitäten auf iPhones, wie `mobile_app` sie ablegt. Nur le
 
 Wischt jemand die Live-Aktivität weg, löscht Home Assistant 2026.12 still die Kennung und meldet kein Ereignis; die nächste Aktualisierung
 startet sie neu. Diese Ablage ist die einzige Spur davon. Sie ist intern und kann sich ändern: dann entfällt nur die Erkennung.
-Nur in ha-vzug-panel-dev (Entscheid des Nutzers 2026-12-29): HACS hat diesen Zugriff beanstandet, ins offizielle Repository darf er nie. Er entfällt,
+Nur in ha-vzug-panel-dev (Entscheid des Nutzers 2026-12-29): der Marketplace hat diesen Zugriff beanstandet, ins offizielle Repository darf er nie. Er entfällt,
 sobald Home Assistant das Ereignis selbst sendet (home-assistant/core#183255).
 """
 
