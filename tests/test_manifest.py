@@ -15,6 +15,9 @@ INTEGRATION = ROOT / "custom_components" / "vzug_panel"
 
 def test_versions() -> None:
     version = json.loads((INTEGRATION / "manifest.json").read_text(encoding="utf-8"))["version"]
+    # Testversion: "-dev." und eine Nummer hinter der Version aus dem CHANGELOG
+    version, _, number = version.partition("-dev.")
+    assert number.isdigit()
     for name in ("CHANGELOG.md", "CHANGELOG.de.md"):
         text = (ROOT / name).read_text(encoding="utf-8")
         assert re.search(r"^## \[([^\]]+)\]", text, re.M)[1] == version, name
