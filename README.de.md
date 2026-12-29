@@ -1,3 +1,5 @@
+> **Das ist die Testversion von [V-ZUG Panel](https://github.com/Diegofuego871/ha-vzug-panel).** Änderungen kommen zuerst hierher und können fehlerhaft sein. Bitte installiere die offizielle Version aus dem Marketplace. Der einzige bleibende Unterschied: Hier bleibt eine auf dem iPhone weggewischte Live-Aktivität weg. Dafür liest die Integration interne Daten der Mobile App, bis Home Assistant [das Wegwischen selbst meldet](https://github.com/home-assistant/core/pull/183255).
+
 <p align="center"><img src="https://raw.githubusercontent.com/Diegofuego871/ha-vzug-panel/main/custom_components/vzug_panel/brand/logo@2x.png" alt="V-ZUG Panel" width="150"></p>
 
 <h1 align="center">Deine Waschmaschine hat dir etwas zu sagen.</h1>

@@ -1,3 +1,13 @@
+# Achtung: Das ist ha-vzug-panel-dev
+
+Testversion für den Nutzer, nicht bei HACS eingereicht. Offiziell ist `Diegofuego871/ha-vzug-panel`.
+
+- **Richtung:** Der Code kommt immer aus dem offiziellen Repository, von dessen Entwicklungszweig, und wird hier hineingeführt (`git merge`). Nie umgekehrt: aus diesem Repository geht nichts ins offizielle.
+- **Unterschiede zum offiziellen, sonst keine:** `live_tokens.py` mit seinem Anteil in `notifier.py`, `test_notifier.py` und `test_security.py`; Name in `manifest.json` und `hacs.json`; Hinweis oben im README; dieser Abschnitt. Zähler und HACS-Prüfung überspringen dieses Repository von selbst.
+- Gleiche Domain `vzug_panel`: Einstellungen, Routinen und Protokoll bleiben beim Wechsel zwischen den beiden erhalten. Nie beide gleichzeitig installieren.
+- Keine Tags und keine Releases: HACS nimmt den neusten Stand von "main". Jede Änderung am Panel braucht auch hier eine neue `PANEL_VERSION`, sonst zeigt der Browser den alten Stand.
+- Sendet Home Assistant `mobile_app_live_activity_dismissed` selbst ([core#183255](https://github.com/home-assistant/core/pull/183255)), fällt `live_tokens.py` auch hier weg.
+
 # V-ZUG Panel: Regeln für die Arbeit an diesem Repository
 
 Home-Assistant-Integration `vzug_panel`: eigenes Panel, Meldungen und Routinen für V-ZUG-Geräte, mit eigener Verbindung zu den Geräten.

@@ -1,3 +1,5 @@
+> **This is the test version of [V-ZUG Panel](https://github.com/Diegofuego871/ha-vzug-panel).** Changes arrive here first and may be broken. Please install the official version from the Marketplace. The only lasting difference: here a Live Activity swiped away on the iPhone stays away, which reads internal data of the Mobile App integration until Home Assistant [reports the swipe itself](https://github.com/home-assistant/core/pull/183255).
+
 <p align="center"><img src="https://raw.githubusercontent.com/Diegofuego871/ha-vzug-panel/main/custom_components/vzug_panel/brand/logo@2x.png" alt="V-ZUG Panel" width="150"></p>
 
 <h1 align="center">Your washing machine has something to say.</h1>

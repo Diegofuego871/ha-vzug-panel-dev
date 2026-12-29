@@ -1,6 +1,6 @@
 {
   "domain": "vzug_panel",
-  "name": "V-ZUG Panel",
+  "name": "V-ZUG Panel Dev",
   "after_dependencies": [
     "media_player",
     "media_source",
