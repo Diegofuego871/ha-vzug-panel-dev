@@ -32,7 +32,11 @@ b { font-weight: 600; }
 .vz-tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .vz-tx > b, .vz-tx > .vz-sub { display: block; }
 .vz-head { flex: none; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 0 var(--vz-px); }
-.vz-head h1 { flex: 1; font-size: 22px; font-weight: 600; white-space: nowrap; }
+.vz-head h1 { flex: none; font-size: 22px; font-weight: 600; white-space: nowrap; }
+/* Nur in ha-vzug-panel-dev: auf dem Telefon unter dem Namen, daneben ist kein Platz */
+.vz-devname { flex: 1; display: flex; align-items: center; gap: 8px; position: relative; }
+.vz-devmark { flex: none; padding: 3px 8px; border-radius: 999px; background: #f9c513; color: #1c1c1c; font-size: 11px; font-weight: 700; line-height: 14px; letter-spacing: .04em; }
+@media (max-width: 470px) { .vz-devmark { position: absolute; left: 0; top: 100%; margin-top: -3px; padding: 0 5px; font-size: 9px; line-height: 12px; } }
 /* Tippfläche 44 px */
 .vz-logo { flex: none; margin: -4px; padding: 4px; user-select: none; -webkit-user-select: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
@@ -573,7 +577,7 @@ section + .vz-frame { margin-top: 18px; }
   .vz-knobs + .vz-ringrow > .vz-info { padding-top: 0; }
   .vz-knobs + .vz-ringrow > .vz-ring { width: 112px; }
 }
-@media (max-width: 380px) { .vz-head { gap: 4px; } .vz-menu { margin-right: -4px; } .vz-head h1 { margin-left: 2px; font-size: 18px; } .vz-logo svg { width: 30px; height: 30px; } }
+@media (max-width: 380px) { .vz-head { gap: 4px; } .vz-menu { margin-right: -4px; } .vz-head h1 { margin-left: 2px; font-size: 18px; } .vz-devmark { left: 2px; } .vz-logo svg { width: 30px; height: 30px; } }
 /* Neben Stift, Knopf und X muss "Waschmaschine" auf eine Zeile passen */
 @media (max-width: 380px) { .vz-dh h2 { font-size: 17px; } }
 @media (max-width: 370px) { .vz-dh { padding-inline: 12px; } }

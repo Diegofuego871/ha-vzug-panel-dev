@@ -154,6 +154,14 @@ for (const width of [360, 375, 390, 476, 1400]) {
     return { logo: logo.width, left: logo.left - menu.right, gap: name.left - logo.right, room: acts.left - name.right, lines: range.getClientRects().length, level: Math.abs(logo.top + logo.height / 2 - name.top - name.height / 2), over: el.scrollWidth > el.clientWidth };
   });
   check(`Kopf bei ${width} px: Icon links, Name daneben`, got.logo >= 30 && got.left >= 0 && got.gap >= 6 && got.gap <= 14 && got.room >= 8 && got.lines === 1 && got.level < 2 && !got.over, JSON.stringify(got));
+  const mark = await p.frame.locator(".vz-head").evaluate((el) => {
+    const [name, dev, acts] = [".vz-title", ".vz-devmark", ".vz-headacts"].map((part) => el.querySelector(part).getBoundingClientRect());
+    const range = document.createRange();
+    range.selectNodeContents(el.querySelector(".vz-title"));
+    const text = range.getBoundingClientRect();
+    return { text: el.querySelector(".vz-devmark").textContent, gap: dev.left - text.right, room: acts.left - dev.right, level: Math.abs(dev.top + dev.height / 2 - name.top - name.height / 2), under: dev.top - text.bottom, left: Math.abs(dev.left - text.left), inside: el.getBoundingClientRect().bottom - dev.bottom };
+  });
+  check(`Kopf bei ${width} px: Abzeichen der Testversion beim Namen`, mark.text === "DEV" && mark.room >= 8 && (width <= 470 ? mark.under >= -4 && mark.left < 2 && mark.inside >= 2 : mark.gap >= 4 && mark.gap <= 12 && mark.level < 2), JSON.stringify(mark));
   await p.page.screenshot({ path: `${outDir}head-${width}.png`, clip: { x: 0, y: 0, width, height: 300 } });
   await p.ctx.close();
 }

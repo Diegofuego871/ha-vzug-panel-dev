@@ -29,7 +29,7 @@ class VZugPanel extends HTMLElement {
     this._areaSorter = sorter(this._content, (frames) => this._saveAreas(frames));
     const style = document.createElement("style");
     style.textContent = STYLES;
-    this.shadowRoot.append(style, h("header", { class: "vz-head" }, this._menu, this._logo, this._title, h("span", { class: "vz-headacts" }, this._order, this._add, this._routines, this._ready)), this._content);
+    this.shadowRoot.append(style, h("header", { class: "vz-head" }, this._menu, this._logo, h("div", { class: "vz-devname" }, this._title, h("span", { class: "vz-devmark" }, "DEV")), h("span", { class: "vz-headacts" }, this._order, this._add, this._routines, this._ready)), this._content);
     this._ctx = panelContext({ root: this.shadowRoot, hass: () => this._hass, data: () => this._data });
   }
 
