@@ -455,7 +455,12 @@ class Notifier:
         if live is None:
             return
         # Weggewischt gilt je Telefon für diesen Lauf; der Eintrag bleibt, sonst startete der Takt sie neu
-        self._rest(live, self._swiped(tag, live["targets"]))
+        if swiped := self._swiped(tag, live["targets"]):
+            self._rest(live, swiped)
+            if any(not target.startswith(PHONE) for target in swiped):
+                # Aus einer Gruppe: auf welchen iPhones die Anzeige noch steht, ist bekannt. Sie bekommen ab jetzt jedes für sich, was die Gruppe bekäme
+                live["targets"] = [*live["targets"], *(phone for phone in self._tokens.get(tag, {}) if phone not in live["targets"])]
+                self.tracker.async_save()
         targets = [target for target in live["targets"] if target not in live["gone"]]
         if not wanted or event in ("acknowledged", "aborted"):
             end()
@@ -466,6 +471,9 @@ class Notifier:
             minutes = options["live_minutes"] if options["live_keep"] == "for" else 240
             live.update(at=now.isoformat(), until=(now + timedelta(minutes=minutes)).isoformat())
             self.tracker.async_save()
+            if live["gone"] and not any(target.startswith(PHONE) and target not in options["live_recipients"] for target in targets):
+                # Wer in einer ruhenden Gruppe nicht gewischt hat, sähe sonst stundenlang den letzten Stand. Entfernen startet nirgends etwas neu
+                self._background(tag, live["gone"], {"message": "clear_notification", "data": {"tag": tag}})
             self._background(tag, targets, self.live_payload(machine, cycle, options, update=True, done=True))
         elif event in ("tick", "update"):
             if live["until"]:

@@ -461,11 +461,11 @@ async def test_live_swiped_away_on_an_iphone(hass: HomeAssistant, washer: Applia
     assert await hass.config_entries.async_reload(washer.entry.entry_id)
     await advance(hass, freezer, 600)
     assert phone.sent == []
-    # Weggewischt ist nur die Live-Aktivität, die Meldung kommt
+    # Weggewischt ist nur die Live-Aktivität, die Meldung kommt. Das Entfernen davor sieht man nicht; es hülfe, wäre das Wegwischen ein Irrtum
     await washer.note()
     await washer.standby()
     await advance(hass, freezer, 1)
-    assert [call["message"].split(".")[0] for call in phone.sent] == ["Die Wäsche ist fertig"]
+    assert sorted(call["message"].split(".")[0] for call in phone.sent) == ["Die Wäsche ist fertig", "clear_notification"]
     phone.sent.clear()
     await washer.run(30)
     await advance(hass, freezer, 1)
@@ -543,6 +543,39 @@ async def test_iphone_swipe_counts_for_its_phone_or_group(hass: HomeAssistant, w
     assert set(washer.cycle["live"]["gone"]) == {"notify.mobile_app_carla", "notify.familie"}
 
 
+async def test_swipe_in_a_group_leaves_the_other_iphones_alone(hass: HomeAssistant, washer: Appliance, freezer) -> None:
+    """Zwei iPhones in einer Gruppe, eine Person wischt weg: bei ihr bleibt sie weg, bei der anderen läuft sie weiter bis zum Ende."""
+    carla, dora = IPhone(hass, "Carla"), IPhone(hass, "Dora")
+
+    async def family(call: Any) -> None:
+        await asyncio.gather(carla.receive(call), dora.receive(call))
+
+    hass.services.async_register("notify", "familie", family)
+    await options(hass, washer, live=True, live_recipients=["notify.familie"], live_keep="ack")
+    await washer.run(60)
+    await advance(hass, freezer, 1200)
+    carla.swipe()
+    await advance(hass, freezer, 30)
+    before = len(carla.sent), len(dora.sent)
+    await advance(hass, freezer, 900)
+    assert len(carla.sent) == before[0] and len(dora.sent) > before[1]
+    await washer.note()
+    await washer.standby()
+    await advance(hass, freezer, 1)
+    assert dora.sent[-1]["message"] == "Bereit zum Ausräumen" and len(carla.sent) == before[0]
+    # Wischt auch die zweite Person, ist überall Ruhe. Mit "Ausgeräumt" wird aufgeräumt, der nächste Lauf gilt wieder für alle
+    dora.swipe()
+    await advance(hass, freezer, 30)
+    assert set(washer.cycle["live"]["gone"]) == {"notify.familie", "notify.mobile_app_dora"}
+    hass.data[DATA_MANAGER].tracker.async_acknowledge(washer.id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert carla.sent[-1]["message"] == dora.sent[-1]["message"] == "clear_notification"
+    await washer.run(30)
+    await advance(hass, freezer, 1)
+    assert washer.cycle["live"]["targets"] == ["notify.familie"]
+    assert carla.sent[-1]["data"]["live_update"] is dora.sent[-1]["data"]["live_update"] is True
+
+
 async def test_live_test_can_be_swiped_away(hass: HomeAssistant, washer: Appliance) -> None:
     phone, steps = IPhone(hass, "Carla"), 0
     notifier = hass.data[DATA_MANAGER].notifier
@@ -558,6 +591,23 @@ async def test_live_test_can_be_swiped_away(hass: HomeAssistant, washer: Applian
         await notifier.async_test_live(hass.data[DATA_MANAGER].tracker.machines[washer.id], DEVICE({"live": True, "live_recipients": ["notify.mobile_app_carla"]}))
         await hass.async_block_till_done(wait_background_tasks=True)
     assert [call["message"] == "clear_notification" for call in phone.sent] == [False, False, False, True]
+
+
+async def test_live_of_a_resting_group_does_not_outlive_the_run(hass: HomeAssistant, washer: Appliance, freezer) -> None:
+    """Jemand aus der Gruppe hat weggewischt. Bei den anderen steht die Anzeige noch: nach dem Ende bliebe sie sonst stundenlang mit altem Balken und "0:00" stehen."""
+    family = record(hass, "notify", "familie")
+    await options(hass, washer, live=True, live_recipients=["notify.familie", PHONE], live_keep="ack")
+    await washer.run(30)
+    await advance(hass, freezer, 300)
+    hass.bus.async_fire("mobile_app_notification_cleared", {"tag": family[0]["data"]["tag"]}, context=Context(user_id="anna"))
+    await advance(hass, freezer, 900)
+    before = len(family)
+    await washer.note()
+    await washer.standby()
+    await advance(hass, freezer, 1)
+    assert [call["message"] for call in family[before:]] == ["clear_notification"]
+    # Das einzeln gewählte Telefon zeigt wie gewohnt das Ende
+    assert washer.sent[-1]["message"] == "Bereit zum Ausräumen"
 
 
 async def test_live_ends_with_abort(hass: HomeAssistant, washer: Appliance, freezer) -> None:
